@@ -80,5 +80,23 @@ SUFFIX_W="-company"       # Changes the Work profile folder name
 
 *Note: If you change these suffixes after a migration has already been executed, make sure to update the directory paths inside the "Claude Profile Switcher" extension settings in VS Code/Cursor accordingly.*
 
+## 🔄 Automatic ecosystem update (every 15 days)
+
+`update-claude-ecosystem.ps1` updates everything Claude Code needs, on **every profile** found (the `~/.claude-*` folders with `settings.json` and `plugins/`, so profiles added later, such as `.claude-personal-ai`, are included):
+
+* Claude Code (`claude update`);
+* for each profile: marketplaces and user-scope plugins (`claude plugin marketplace update`, `claude plugin update`);
+* global skills installed with the `skills` CLI (`npx skills update -g`);
+* graphify (`uv tool upgrade graphifyy`).
+
+`register-claude-ecosystem-update.ps1` creates the Windows scheduled task **"Claude Code - aggiornamento ecosistema"**: every 15 days at 9:00, and as soon as possible if the PC was off. No administrator rights needed.
+
+Steps:
+1. Once: `pwsh -File register-claude-ecosystem-update.ps1` (prints the next run date).
+2. To run it now: `pwsh -File update-claude-ecosystem.ps1`.
+3. After an update restart Claude Code and VS Code: new plugin versions apply only after a restart.
+
+Check: logs in `%LOCALAPPDATA%\claude-ecosystem-update\` (`update-<date>.log`, last 20 kept) and the last run date in `last-run.txt`; *Task Scheduler* shows the task's last result.
+
 ## 🪵 Activity Logs and Diagnostics
 Both environments dynamically generate and update a shared text log on your Desktop named **`Claude_Migration_Log.txt`**. Inside, you will find a timestamped history of every operation executed, including successful copies of the handoff skill and any file-system errors.
